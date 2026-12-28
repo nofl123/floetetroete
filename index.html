@@ -10,10 +10,49 @@
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
     <title>floetetroete</title>
-    <script type="module" crossorigin src="./assets/index-D0d8F404.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C-ZtXzJh.css">
+    <script type="module" crossorigin src="./index-CoHlAwfC.js"></script>
+    <link rel="stylesheet" crossorigin href="./index-C-ZtXzJh.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="root"></div>
+    <div id="startfehler" hidden style="max-width: 640px; margin: 15vh auto; padding: 0 24px; font: 18px/1.5 system-ui, sans-serif">
+      <h1>Die App startet nicht</h1>
+      <p id="startfehler-text"></p>
+      <pre id="startfehler-details" style="white-space: pre-wrap; font-size: 14px"></pre>
+    </div>
+    <script>
+      // Zeigt statt einer weißen Seite, warum der Start scheitert
+      ;(function () {
+        var zeilen = []
+        var fehlt = false
+        function zeige() {
+          if (!document.getElementById('startfehler') || document.getElementById('root').childNodes.length) return
+          document.getElementById('startfehler').hidden = false
+          document.getElementById('startfehler-text').textContent = fehlt
+            ? 'Auf GitHub fehlt mindestens eine Datei der App. Lade alle Dateien aus dem entpackten Ordner hoch, warte ein paar Minuten und öffne die Seite neu.'
+            : 'Bitte schicke diese Angaben weiter:'
+          document.getElementById('startfehler-details').textContent = zeilen.concat(navigator.userAgent).join('\n')
+        }
+        window.addEventListener(
+          'error',
+          function (e) {
+            var datei = e.target && (e.target.src || e.target.href)
+            if (datei) fehlt = true
+            zeilen.push(datei ? 'Nicht gefunden: ' + datei : e.message + ' (' + e.filename + ':' + e.lineno + ')')
+            setTimeout(zeige, 300)
+          },
+          true,
+        )
+        window.addEventListener('unhandledrejection', function (e) {
+          zeilen.push(String((e.reason && (e.reason.stack || e.reason.message)) || e.reason))
+          setTimeout(zeige, 300)
+        })
+        window.startfehler = function (e) {
+          zeilen.push(String((e && (e.stack || e.message)) || e))
+          zeige()
+        }
+        setTimeout(zeige, 12000)
+      })()
+    </script>
   </body>
 </html>
